@@ -1,0 +1,91 @@
+# PolymerTL — Default experiment configuration
+# Override individual values via CLI arguments.
+
+model:
+  type: RNN              # RNN, MLP, Attention, Transformer
+  rnn:
+    lstm_dim: 128
+    linear_dim: 32
+  mlp:
+    hidden_dim: 1024
+    num_layers: 9
+    dropout_rate: 0.0
+  attention:
+    attn_dim: 64
+    hidden_dim: 128
+    dropout_rate: 0.0
+  transformer:
+    d_model: 256
+    nhead: 8
+    num_encoder_layers: 4
+    dim_feedforward: 512
+    hidden_dim: 256
+    dropout_rate: 0.1
+  multitask:
+    hidden_dim: 512
+    num_layers: 3
+    concat_at: 0
+    dropout_rate: 0.25
+  finetune:
+    model_name: seyonec/ChemBERTa-zinc-base-v1
+    hidden_dim: 256
+    dropout_rate: 0.1
+    freeze_layers: 0
+    encoder_lr: 1.0e-5
+    head_lr: 1.0e-3
+
+training:
+  num_epochs: 100
+  batch_size: 128
+  learning_rate: 0.001
+  optimizer: AdamW                 # AdamW (recommended) or Adam
+  weight_decay: 1.0e-6
+  patience: 10
+  scheduler: CosineAnnealingWarmRestarts  # CosineAnnealingWarmRestarts, CosineAnnealingLR, StepLR, ExponentialLR, ReduceLROnPlateau, Constant
+  test_portion: 0.2
+  random_seed: 42
+  loss: mse                        # mse, huber, l1
+  huber_delta: 1.0
+  max_grad_norm: null              # gradient clipping max norm (null = disabled)
+  checkpoint_metric: val_loss      # val_loss or val_r2
+  warmup_epochs: 5                 # linear warmup epochs (stabilises early training)
+  use_amp: null                    # mixed precision: true, false, or null (auto-detect)
+
+data:
+  dataset_type: copolymers       # copolymers, homopolymers, copolymers_2
+  data_path: data/datasets
+  repetitions: 100
+  rep_style: concat              # concat or weighted_add
+  feature_scaling: null          # standard, minmax, or null
+  target_scaling: null           # standard, minmax, or null
+  noise_std: 0.0                 # Gaussian noise std for embedding augmentation
+  split_type: random             # random or scaffold (Bemis-Murcko)
+  smiles_augmentation:
+    enabled: false               # randomised SMILES enumeration (requires RDKit)
+    n_augmentations: 5           # number of random SMILES per molecule
+
+embeddings:
+  chemberta: data/embeddings/chemberta.csv
+  3dinfomax: data/embeddings/3dinfomax_dataset_2.csv
+  unimol: data/embeddings/unimol.csv
+  morgan: data/embeddings/morgan_fingerprints.csv
+  ensemble: null                 # list of embedding names to concatenate
+
+cross_validation:
+  n_splits: 10
+  stratified: false              # use stratified k-fold (binned targets)
+  stratified_bins: 5
+
+inference:
+  mc_dropout:
+    enabled: false
+    n_forward_passes: 30
+  ensemble:
+    enabled: false
+    n_models: 5
+
+optuna:
+  n_trials: 100
+  direction: maximize
+  metric: r2_mean
+  storage: null

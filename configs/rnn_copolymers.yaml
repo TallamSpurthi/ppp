@@ -1,0 +1,32 @@
+# RNN on Vipea copolymers — preset configuration
+
+model:
+  type: RNN
+  rnn:
+    lstm_dim: 128
+    linear_dim: 32
+
+training:
+  num_epochs: 200
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 1.0e-6
+  patience: 10
+  scheduler: CosineAnnealingLR
+  test_portion: 0.2
+  random_seed: 42
+
+data:
+  dataset_type: copolymers
+  data_path: data/datasets
+  repetitions: 100
+  rep_style: concat
+
+embeddings:
+  chemberta: data/embeddings/chemberta.csv
+  3dinfomax: data/embeddings/3dinfomax_dataset_2.csv
+  unimol: data/embeddings/unimol.csv
+  morgan: data/embeddings/morgan_fingerprints.csv
+
+cross_validation:
+  n_splits: 10
